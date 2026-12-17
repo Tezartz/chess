@@ -20,6 +20,12 @@ enum class CellOccupator
 	rook,
 	pawn
 };
+enum class GameState
+{
+	noGame,
+	vsFriend,
+	vsBot
+};
 #pragma endregion
 
 #pragma region myStructs
@@ -42,9 +48,35 @@ Cell g_ChessBoard[g_Rows][g_Cols]{};
 
 const Color4f g_StandardWhiteColor{ 0.9f,0.8f,0.8f,1.f };
 const Color4f g_StandardDarkColor{ 0.3f,0.6f,0.3f,1.f };
+const Color4f g_MenuGreyColor{ 0.2f,0.2f,0.2f,1.f };
+const Color4f g_MenuBackgroundColor{ 0.1f,0.3f,0.1f,1.f };
+const Color4f g_MenuButtonColor{ 0.5f, 0.8f, 0.5f, 1.f };
+const Color4f g_TextColor{ 0.9f,0.9f,0.9f,1.f };
 
+const float g_MenuButtonWidth{ 400.f };
+const float g_MenuButtonHeight{ 100.f };
+const float g_MenuButtonYOffset{ 150.f };
+const Rectf g_FriendButtonRect{
+	g_WindowWidth / 2 - g_MenuButtonWidth / 2,
+	g_WindowHeight / 2 - g_MenuButtonYOffset,
+	g_MenuButtonWidth,
+	g_MenuButtonHeight 
+};
+const Rectf g_BotButtonRect{
+	g_WindowWidth / 2 - g_MenuButtonWidth / 2,
+	g_WindowHeight / 2 + g_MenuButtonYOffset - g_MenuButtonHeight,
+	g_MenuButtonWidth,
+	g_MenuButtonHeight 
+};
+
+const int g_TextSize{ 50 };
+utils::Texture g_VSFriendText{};
+utils::Texture g_VSBotText{};
 utils::Texture g_ChessPiece{};
+
 const float g_PieceSpriteSizeOffset{ 0.95f };
+
+GameState g_GameState{ GameState::noGame };
 #pragma endregion
 
 #pragma region gameFunctions
@@ -63,8 +95,12 @@ void OnMouseUpEvent(const SDL_MouseButtonEvent& e);
 #pragma endregion inputHandling
 
 #pragma region myFunctionDeclarations
+void InitNewGame();
 void InitTextures();
 void InitBoard();
+void DrawMenu();
+void DrawVSFriendButton();
+void DrawVSBotButton();
 void DrawBoard();
 void DrawPieces();
 void DeleteTextures();

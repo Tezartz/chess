@@ -8,15 +8,22 @@ using namespace utils;
 void Start()
 {
 	InitTextures();
-	InitBoard();
+	InitNewGame();
 }
 
 // Draw your game objects here.
 void Draw()
 {
-	ClearBackground(); // Clear the background with a default color
-	DrawBoard();
-	DrawPieces();
+	ClearBackground(g_MenuBackgroundColor); // Clear the background with a default color
+	if (g_GameState == GameState::noGame)
+	{
+		DrawMenu();
+	}
+	else
+	{
+		DrawBoard();
+		DrawPieces();
+	}
 }
 
 // Handle gameplay, movement and collisions here.
@@ -57,17 +64,49 @@ void OnMouseDownEvent(const SDL_MouseButtonEvent& e)
 // Called once when a mouse button is released.
 void OnMouseUpEvent(const SDL_MouseButtonEvent& e)
 {
-	TestCellCoordinate(e);
+	//TestCellCoordinate(e);
+
+	if (g_GameState == GameState::noGame && (e.x < g_FriendButtonRect.left + g_MenuButtonWidth && e.x > g_FriendButtonRect.left))
+	{
+		if (e.y < g_FriendButtonRect.top + g_FriendButtonRect.height && e.y > g_FriendButtonRect.top)
+		{
+			std::cout << "Friend Button clicked\n";
+			g_GameState = GameState::vsFriend;
+			InitNewGame();
+		}
+		if (e.y < g_BotButtonRect.top + g_BotButtonRect.height && e.y > g_BotButtonRect.top)
+		{
+			std::cout << "Bot Button clicked\n";
+			g_GameState = GameState::vsBot;
+			InitNewGame();
+		}
+	}
 }
 
 #pragma endregion inputHandling
 
 #pragma region myFunctionDefinitions
+void InitNewGame()
+{
+	InitBoard();
+}
 void InitTextures()
 {
 	if (!TextureFromFile("Sprites/pieceSprites.png", g_ChessPiece))
 	{
 		std::cout << "Error loading pieceSprites\n";
+	}
+
+	const std::string fontPath{ "Fonts/Trebuchet.ttf" };
+	const std::string vsFriendText{ "Play VS Friend" };
+	const std::string vsBotText{ "Play VS Bot" };
+	if (!TextureFromString(vsFriendText, fontPath, g_TextSize, g_TextColor, g_VSFriendText))
+	{
+		std::cout << "Error loading vsFriendText\n";
+	}
+	if (!TextureFromString(vsBotText, fontPath, g_TextSize, g_TextColor, g_VSBotText))
+	{
+		std::cout << "Error loading vsBotText\n";
 	}
 }
 void InitBoard()
@@ -114,6 +153,45 @@ void InitBoard()
 	g_ChessBoard[0][4].pieceType = CellOccupator::king;
 	g_ChessBoard[7][4].pieceType = CellOccupator::king;
 	
+}
+void DrawMenu()
+{
+
+	const float mainMenuWidth{ 550.f };
+	const float mainMenuHeight{ 450.f };
+	const float mainMenuOutlineWidth{ 30.f };
+	const Rectf mainMenuRect{ g_WindowWidth / 2 - mainMenuWidth / 2, g_WindowHeight / 2 - mainMenuHeight / 2, mainMenuWidth, mainMenuHeight };
+	const Rectf mainMenuOutline{ 
+		mainMenuRect.left - mainMenuOutlineWidth, 
+		mainMenuRect.top - mainMenuOutlineWidth, 
+		mainMenuRect.width + mainMenuOutlineWidth * 2, 
+		mainMenuRect.height + mainMenuOutlineWidth * 2 
+	};
+	SetColor(0.f, 0.f, 0.f);
+	FillRect(mainMenuOutline);
+	SetColor(g_MenuGreyColor);
+	FillRect(mainMenuRect);
+
+	DrawVSFriendButton();
+	DrawVSBotButton();
+}
+void DrawVSFriendButton()
+{
+	SetColor(g_MenuButtonColor);
+	FillRect(g_FriendButtonRect);
+
+	const float friendImageSize{ 50.f };
+	const Point2f textTopLeft{ g_FriendButtonRect.left + friendImageSize * 1.5f, g_FriendButtonRect.top + g_TextSize / 2};
+	DrawTexture(g_VSFriendText, textTopLeft);
+}
+void DrawVSBotButton()
+{
+	SetColor(g_MenuButtonColor);
+	FillRect(g_BotButtonRect);
+
+	const float botImageSize{ 50.f };
+	const Point2f textTopLeft{ g_BotButtonRect.left + botImageSize * 1.5f, g_BotButtonRect.top + g_TextSize / 2 };
+	DrawTexture(g_VSBotText, textTopLeft);
 }
 void DrawBoard()
 {
@@ -167,6 +245,8 @@ void DrawPieces()
 void DeleteTextures()
 {
 	DeleteTexture(g_ChessPiece);
+	DeleteTexture(g_VSFriendText);
+	DeleteTexture(g_VSBotText);
 }
 
 void TestCellCoordinate(const SDL_MouseButtonEvent& e)

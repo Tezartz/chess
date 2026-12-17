@@ -22,6 +22,7 @@ void Draw()
 	else
 	{
 		DrawBoard();
+		DrawSelectedCell();
 		DrawPieces();
 	}
 }
@@ -66,20 +67,17 @@ void OnMouseUpEvent(const SDL_MouseButtonEvent& e)
 {
 	//TestCellCoordinate(e);
 
-	if (g_GameState == GameState::noGame && (e.x < g_FriendButtonRect.left + g_MenuButtonWidth && e.x > g_FriendButtonRect.left))
+	if (g_GameState == GameState::noGame)
 	{
-		if (e.y < g_FriendButtonRect.top + g_FriendButtonRect.height && e.y > g_FriendButtonRect.top)
-		{
-			std::cout << "Friend Button clicked\n";
-			g_GameState = GameState::vsFriend;
-			InitNewGame();
-		}
-		if (e.y < g_BotButtonRect.top + g_BotButtonRect.height && e.y > g_BotButtonRect.top)
-		{
-			std::cout << "Bot Button clicked\n";
-			g_GameState = GameState::vsBot;
-			InitNewGame();
-		}
+		IsMenuButtonClicked(e);
+	}
+	else if (g_GameState == GameState::vsFriend)
+	{
+		IsCellClicked(e);
+	}
+	else
+	{
+		IsCellClicked(e);
 	}
 }
 
@@ -220,7 +218,7 @@ void DrawPieces()
 	const float cellHeight{ g_WindowHeight / g_Rows };
 
 	const float spriteWidth{ 700.f / 6 };
-	const float spriteHeight{ 233.f / 2 };
+	const float spriteHeight{ 232.f / 2 };
 	const float spriteXOffset{ 20.f };
 
 	for (int row{ 1 }; row <= 8; ++row)
@@ -261,5 +259,48 @@ void TestCellCoordinate(const SDL_MouseButtonEvent& e)
 	std::cout << "Coords: " << clickedCell.row << " , " << clickedCell.col << "\n";
 	std::cout << "CellValue:" << static_cast<int>(clickedCell.pieceType) << "\n";
 	std::cout << "IsWhite:" << clickedCell.isWhite << "\n";
+}
+void IsMenuButtonClicked(const SDL_MouseButtonEvent& e)
+{
+	if (e.x < g_FriendButtonRect.left + g_MenuButtonWidth && e.x > g_FriendButtonRect.left)
+	{
+		if (e.y < g_FriendButtonRect.top + g_FriendButtonRect.height && e.y > g_FriendButtonRect.top)
+		{
+			std::cout << "Friend Button clicked\n";
+			InitNewGame();
+			g_GameState = GameState::vsFriend;
+		}
+		if (e.y < g_BotButtonRect.top + g_BotButtonRect.height && e.y > g_BotButtonRect.top)
+		{
+			std::cout << "Bot Button clicked\n";
+			InitNewGame();
+			g_GameState = GameState::vsBot;
+		}
+	}
+}
+void IsCellClicked(const SDL_MouseButtonEvent& e)
+{
+	const float cellWidth{ g_WindowWidth / g_Cols };
+	const float cellHeight{ g_WindowHeight / g_Rows };
+	const int col{ static_cast<int>(e.x) / static_cast<int>(cellWidth) };
+	const int row{ static_cast<int>(e.y) / static_cast<int>(cellHeight) };
+
+	g_SelectedCell = g_ChessBoard[g_Rows - row - 1][col];
+}
+void DrawSelectedCell()
+{
+	const float cellWidth{ g_WindowWidth / g_Cols };
+	const float cellHeight{ g_WindowHeight / g_Rows };
+	const Rectf cellRect{ g_SelectedCell.col * cellWidth - cellWidth, (g_Rows - g_SelectedCell.row) * cellHeight, cellWidth, cellHeight };
+	SetColor(g_HighlightedColor);
+	FillRect(cellRect); // to-do: cant select piece if it's not that side's turn & cant select black pieces if VS Bot
+}
+void DrawMoveDot()
+{
+	return; // to-do
+}
+void DrawCaptureRing()
+{
+	return; // to-do
 }
 #pragma endregion

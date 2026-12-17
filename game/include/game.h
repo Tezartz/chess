@@ -36,7 +36,6 @@ struct Cell
 	int col;
 	CellOccupator pieceType;
 	bool isWhite;
-	bool isSelected;
 };
 
 #pragma endregion
@@ -52,6 +51,7 @@ const Color4f g_MenuGreyColor{ 0.2f,0.2f,0.2f,1.f };
 const Color4f g_MenuBackgroundColor{ 0.1f,0.3f,0.1f,1.f };
 const Color4f g_MenuButtonColor{ 0.5f, 0.8f, 0.5f, 1.f };
 const Color4f g_TextColor{ 0.9f,0.9f,0.9f,1.f };
+const Color4f g_HighlightedColor{ 0.8f,0.8f,0.2f,0.9f };
 
 const float g_MenuButtonWidth{ 400.f };
 const float g_MenuButtonHeight{ 100.f };
@@ -77,6 +77,8 @@ utils::Texture g_ChessPiece{};
 const float g_PieceSpriteSizeOffset{ 0.95f };
 
 GameState g_GameState{ GameState::noGame };
+Cell g_SelectedCell{};
+bool g_IsWhiteTurn{};
 #pragma endregion
 
 #pragma region gameFunctions
@@ -105,4 +107,9 @@ void DrawBoard();
 void DrawPieces();
 void DeleteTextures();
 void TestCellCoordinate(const SDL_MouseButtonEvent& e);
+void IsMenuButtonClicked(const SDL_MouseButtonEvent& e);
+void IsCellClicked(const SDL_MouseButtonEvent& e);
+void DrawSelectedCell();
+void DrawMoveDot();
+void DrawCaptureRing();
 #pragma endregion

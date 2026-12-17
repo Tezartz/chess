@@ -110,6 +110,14 @@ void TestCellCoordinate(const SDL_MouseButtonEvent& e);
 void IsMenuButtonClicked(const SDL_MouseButtonEvent& e);
 void IsCellClicked(const SDL_MouseButtonEvent& e);
 void DrawSelectedCell();
+void IsKingInCheck(); // all functions from here need to still be added
+void IsPiecePinned();
+void IsValidPawnMove();
+void IsValidBishopMove();
+void IsValidRookMove();
+void IsValidKnightMove();
+void IsValidQueenMove();
+void IsValidKingMove();
 void DrawMoveDot();
 void DrawCaptureRing();
 #pragma endregion

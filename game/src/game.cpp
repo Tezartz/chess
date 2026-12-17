@@ -150,7 +150,8 @@ void InitBoard()
 	
 	g_ChessBoard[0][4].pieceType = CellOccupator::king;
 	g_ChessBoard[7][4].pieceType = CellOccupator::king;
-	
+
+	g_IsWhiteTurn = true;
 }
 void DrawMenu()
 {
@@ -285,7 +286,24 @@ void IsCellClicked(const SDL_MouseButtonEvent& e)
 	const int col{ static_cast<int>(e.x) / static_cast<int>(cellWidth) };
 	const int row{ static_cast<int>(e.y) / static_cast<int>(cellHeight) };
 
-	g_SelectedCell = g_ChessBoard[g_Rows - row - 1][col];
+	if (g_GameState == GameState::vsFriend)
+	{
+		if (g_ChessBoard[g_Rows - row - 1][col].isWhite && g_IsWhiteTurn)
+		{
+			g_SelectedCell = g_ChessBoard[g_Rows - row - 1][col];
+		}
+		else if ((g_ChessBoard[g_Rows - row - 1][col].pieceType != CellOccupator::empty) && (!g_IsWhiteTurn) && (!g_ChessBoard[g_Rows - row - 1][col].isWhite))
+		{
+			g_SelectedCell = g_ChessBoard[g_Rows - row - 1][col];
+		}
+	}
+	else if (g_GameState == GameState::vsBot)
+	{
+		if (g_ChessBoard[g_Rows - row - 1][col].isWhite && g_IsWhiteTurn)
+		{
+			g_SelectedCell = g_ChessBoard[g_Rows - row - 1][col];
+		}
+	}
 }
 void DrawSelectedCell()
 {
@@ -293,7 +311,7 @@ void DrawSelectedCell()
 	const float cellHeight{ g_WindowHeight / g_Rows };
 	const Rectf cellRect{ g_SelectedCell.col * cellWidth - cellWidth, (g_Rows - g_SelectedCell.row) * cellHeight, cellWidth, cellHeight };
 	SetColor(g_HighlightedColor);
-	FillRect(cellRect); // to-do: cant select piece if it's not that side's turn & cant select black pieces if VS Bot
+	FillRect(cellRect); 
 }
 void DrawMoveDot()
 {
